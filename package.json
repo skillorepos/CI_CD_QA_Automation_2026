@@ -1,0 +1,31 @@
+{
+  "name": "booknest-ci-cd-qa-automation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reference Playwright + TypeScript solution for the BookNest demo app, used as the base for the CI/CD course",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node libs/booknest/server.mjs",
+    "test": "playwright test",
+    "test:api": "playwright test --project=api",
+    "test:chrome": "playwright test --project=chrome",
+    "test:firefox": "playwright test --project=firefox",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:shard1": "playwright test --shard=1/2",
+    "test:shard2": "playwright test --shard=2/2",
+    "test:headed": "playwright test --project=chrome --headed",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit -p .",
+    "browsers:install": "playwright install chromium firefox"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "@types/node": "26.6.6",
+    "typescript": "7.0.2"
+  }
+}
