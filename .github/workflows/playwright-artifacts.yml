@@ -1,0 +1,53 @@
+# Stage 2: Replace the contents of .github/workflows/playwright-ci.yml with this version.
+name: Playwright Upload Artifacts
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox
+
+      - name: Run Playwright tests
+        run: npm test # A failing test must still fail the job.
+
+      # These upload steps also run after a failure, but not after cancellation.
+      - name: Upload HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report # Name shown in the run's Artifacts section.
+          path: playwright-report/ # The folder created on the runner.
+          retention-days: 7
+          if-no-files-found: warn # For example, setup failed before Playwright ran.
+
+      - name: Upload test output
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-test-results
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: warn # A clean run can have no traces, screenshots, or videos to upload.
