@@ -1,3 +1,5 @@
+[![Playwright CI](https://github.com/skillorepos/CI_CD_QA_Automation_2026/actions/workflows/playwright-ci.yml/badge.svg)](https://github.com/skillorepos/CI_CD_QA_Automation_2026/actions/workflows/playwright-ci.yml)
+
 # BookNest: Playwright + TypeScript reference solution for CI/CD
 
 This repository is the starting point for the **CI/CD for QA Automation** course.
