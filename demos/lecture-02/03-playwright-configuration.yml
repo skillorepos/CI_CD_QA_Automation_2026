@@ -14,7 +14,7 @@
 # 6. Open the run and expand "Print repository variable and secret" in the e2e job log.
 #    Expected: the variable is shown in plain text, the secret is replaced with ***.
 # 7. After the lecture, remove the DEMO_TEST_PASSWORD secret in the same Settings page.
-name: Playwright CI
+name: Playwright CI Secrets
 
 on:
   push:

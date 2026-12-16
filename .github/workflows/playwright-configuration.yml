@@ -1,0 +1,101 @@
+# Stage 3 setup in your GitHub training repository (needs admin access to Settings):
+# 1. Open the repository > Settings > Secrets and variables > Actions.
+# 2. Variables tab > New repository variable:
+#      Name:  TEST_PROJECT
+#      Value: chrome
+#    Variables are NOT encrypted: anyone with read access to the repo can see them.
+# 3. Secrets tab > New repository secret:
+#      Name:   DEMO_TEST_PASSWORD
+#      Secret: a throwaway training value, for example  Lecture2-Demo!
+#    After saving, GitHub never shows the value again (you can only update or remove it).
+#    Never use a password or token that works anywhere else: this demo prints it.
+# 4. Paste this YAML into .github/workflows/playwright-ci.yml on main and commit.
+# 5. Actions > Playwright CI > Run workflow > select main > Run workflow.
+# 6. Open the run and expand "Print repository variable and secret" in the e2e job log.
+#    Expected: the variable is shown in plain text, the secret is replaced with ***.
+# 7. After the lecture, remove the DEMO_TEST_PASSWORD secret in the same Settings page.
+name: Playwright CI Secrets and Vars
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox
+
+      - name: Run Playwright tests
+        env:
+          # Use a Playwright project name: api, chrome, or firefox.
+          TEST_PROJECT: ${{ vars.TEST_PROJECT }}
+        run: |
+          if [ -n "$TEST_PROJECT" ]; then
+            printf 'Running Playwright project: %s\n' "$TEST_PROJECT"
+            npm test -- --project="$TEST_PROJECT"
+          else
+            echo 'TEST_PROJECT is not set; running all Playwright projects.'
+            npm test
+          fi
+
+      - name: Upload HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Upload test output
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-test-results
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: warn
+
+      # Demo only: prints both values so students can compare them in the log.
+      # Runs only on a manual run of main, so push and PR runs never receive the secret.
+      # Require TEST_PROJECT here so the demo shows a value from repository settings.
+      - name: Print repository variable and secret
+        if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
+        env:
+          TEST_PROJECT: ${{ vars.TEST_PROJECT }}
+          DEMO_TEST_PASSWORD: ${{ secrets.DEMO_TEST_PASSWORD }}
+        run: |
+          if [ -z "$TEST_PROJECT" ]; then
+            echo "::error::Set the TEST_PROJECT repository variable before running this demo."
+            exit 1
+          fi
+          if [ -z "$DEMO_TEST_PASSWORD" ]; then
+            echo "::error::Set the DEMO_TEST_PASSWORD repository secret before running this demo."
+            exit 1
+          fi
+          # A variable is plain text: the log shows its real value (chrome).
+          echo "TEST_PROJECT (variable): $TEST_PROJECT"
+          # A secret is masked: GitHub replaces the exact value with *** in the log.
+          # Masking is a safety net, not permission to print secrets in real pipelines.
+          echo "DEMO_TEST_PASSWORD (secret): $DEMO_TEST_PASSWORD"
+          echo "Secret length: ${#DEMO_TEST_PASSWORD} characters (proves it exists without revealing it)"
