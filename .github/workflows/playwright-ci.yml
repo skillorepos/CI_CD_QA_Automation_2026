@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main] # Matches the PR's target branch, not its source branch.
+    branches: [main] # ! Matches the PR's target branch, not its source branch.
   workflow_dispatch: # The Run workflow button is available once the file is on the default branch.
 
 permissions:
