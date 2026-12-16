@@ -182,7 +182,7 @@ The config already does what pipelines need. The course lectures add the workflo
 | Lecture | What we add on top of this repo |
 | --- | --- |
 | 1. Version control and CI/CD fundamentals | [Local Playwright, Git, and workflow-reading demos](./demos/lecture-01/README.md) |
-| 2. Your first pipeline | `npm ci`, `npx playwright install --with-deps chromium firefox`, `npm test`; upload `playwright-report/` as an artifact; env vars and secrets |
+| 2. Your first pipeline | [Lecture 2 demos](./demos/lecture-02/lecture-2-gamma-first-successful-pipeline.md#workflow-examples-for-the-live-demo): run Playwright, upload reports, and use a variable and a dummy secret |
 | 3. Parallel execution and sharding | a `matrix` for `--project=chrome/firefox` and `--shard=1/2, 2/2`; `npx playwright merge-reports` from `blob-report/` |
 | 4. Flaky tests and log triage | retries, `--repeat-each`, traces (`retain-on-failure`) and the Trace Viewer, a quarantine tag |
 | 5. Test execution reports | job summaries, Slack/email notifications, historical trends |

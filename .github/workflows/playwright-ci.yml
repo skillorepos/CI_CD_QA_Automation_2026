@@ -1,0 +1,35 @@
+# Stage 1: Copy this file into .github/workflows/playwright-ci.yml for the first run.
+name: Playwright CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main] # Matches the PR's target branch, not its source branch.
+  workflow_dispatch: # The Run workflow button is available once the file is on the default branch.
+
+permissions:
+  contents: read # The workflow needs to read the code, not write to the repository.
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc # Use the same Node.js major version as the local project.
+
+      - name: Install dependencies
+        run: npm ci # Install from the committed package-lock.json.
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox # Include Ubuntu system dependencies.
+
+      - name: Run Playwright tests
+        # With BASE_URL unset, Playwright starts BookNest and runs the API, Chromium, and Firefox projects.
+        run: npm test
